@@ -1,5 +1,10 @@
 import { evaluateConfigReadiness, pickInitialMissingField } from "./config-readiness.mjs";
 import { extractDroppedFilePaths } from "./drop-paths.mjs";
+import {
+  CONNECTION_SUCCESS_AUTO_HIDE_MS,
+  getQueueDisplayItems,
+  shouldAutoHideConnectionBanner
+} from "./view-models.mjs";
 
 const elements = {
   workspaceTab: document.getElementById("tab-workspace"),
@@ -25,7 +30,8 @@ const elements = {
 };
 
 const state = {
-  queue: []
+  queue: [],
+  connectionBannerTimer: null
 };
 
 function appendLog(message) {
@@ -48,10 +54,20 @@ function showConnectionStatus(result) {
     return;
   }
 
+  if (state.connectionBannerTimer) {
+    clearTimeout(state.connectionBannerTimer);
+    state.connectionBannerTimer = null;
+  }
+
   elements.connectionBanner.classList.remove("hidden", "is-error");
   elements.connectionBanner.textContent = result.message;
 
-  if (!result.ok) {
+  if (shouldAutoHideConnectionBanner(result)) {
+    state.connectionBannerTimer = setTimeout(() => {
+      elements.connectionBanner.classList.add("hidden");
+      state.connectionBannerTimer = null;
+    }, CONNECTION_SUCCESS_AUTO_HIDE_MS);
+  } else {
     elements.connectionBanner.classList.add("is-error");
   }
 }
@@ -83,7 +99,7 @@ function formatStatus(status) {
 
 function renderQueue(items) {
   state.queue = items;
-  elements.queueBody.innerHTML = items
+  elements.queueBody.innerHTML = getQueueDisplayItems(items)
     .map(
       (item) => `
       <tr>

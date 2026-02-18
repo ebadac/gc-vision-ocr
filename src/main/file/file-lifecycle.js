@@ -6,14 +6,27 @@ function ensureDir(dirPath) {
   fs.mkdirSync(dirPath, { recursive: true });
 }
 
-function outputTextPath(outputDir, sourcePath) {
-  const baseName = path.basename(sourcePath, path.extname(sourcePath));
-  return path.join(outputDir, `${baseName}.txt`);
+function formatOutputTimestamp(date = new Date()) {
+  const year = String(date.getFullYear());
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hour = String(date.getHours()).padStart(2, "0");
+  const minute = String(date.getMinutes()).padStart(2, "0");
+  const second = String(date.getSeconds()).padStart(2, "0");
+  return `${year}${month}${day}-${hour}${minute}${second}`;
 }
 
-function writeOutputText(outputDir, sourcePath, text) {
+function outputTextPath(outputDir, sourcePath, date = new Date()) {
+  const baseName = path.basename(sourcePath, path.extname(sourcePath));
+  const timestamp = formatOutputTimestamp(date);
+  return path.join(outputDir, `${baseName}-${timestamp}.txt`);
+}
+
+function writeOutputText(outputDir, sourcePath, text, deps = {}) {
   ensureDir(outputDir);
-  const targetPath = outputTextPath(outputDir, sourcePath);
+  const now = typeof deps.now === "function" ? deps.now() : new Date();
+  const baseTargetPath = outputTextPath(outputDir, sourcePath, now);
+  const targetPath = createUniqueTargetPath(outputDir, path.basename(baseTargetPath));
   fs.writeFileSync(targetPath, text, "utf-8");
   return targetPath;
 }
@@ -52,6 +65,8 @@ function isPathInsideDir(filePath, dirPath) {
 }
 
 module.exports = {
+  formatOutputTimestamp,
+  outputTextPath,
   writeOutputText,
   moveFileToDir,
   isPathInsideDir
