@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GC Vision OCR</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <h1>GC Vision OCR</h1>
+        <p>Batch OCR workspace powered by Google Cloud Vision.</p>
+      </header>
+
+      <nav class="tabs">
+        <button id="tab-workspace" class="tab-button active" type="button">Workspace</button>
+        <button id="tab-settings" class="tab-button" type="button">Settings</button>
+      </nav>
+
+      <main class="main-layout">
+        <div id="connection-banner" class="connection-banner hidden"></div>
+
+        <section id="workspace-view" class="card">
+          <div class="workspace-toolbar">
+            <div>
+              <h2 class="workspace-title">GC Vision OCR</h2>
+              <p class="workspace-subtitle">Desktop OCR workspace for local image files.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="open-files-button" class="primary" type="button">File Open</button>
+              <button id="go-settings-button" class="secondary" type="button">Settings</button>
+            </div>
+          </div>
+
+          <div id="dropzone" class="dropzone">
+            <p class="dropzone-title">Drop image files here</p>
+            <p class="dropzone-subtitle">Supported: png, jpg, jpeg, webp, tif, tiff</p>
+          </div>
+
+          <div class="workspace-panels">
+            <section class="panel">
+              <div class="section-header">
+                <h3>Queue Status</h3>
+              </div>
+
+              <table class="queue-table">
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>Status</th>
+                    <th>Output</th>
+                  </tr>
+                </thead>
+                <tbody id="queue-body"></tbody>
+              </table>
+            </section>
+          </div>
+          <ul id="log-list" class="visually-hidden"></ul>
+        </section>
+
+        <section id="settings-view" class="card hidden">
+          <div class="settings-topbar">
+            <div>
+              <h2 class="settings-title">Settings</h2>
+              <p class="settings-hint">Configure directories and Google Cloud credential file.</p>
+            </div>
+            <button id="go-workspace-button" class="secondary" type="button">Workspace</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="setting-row">
+              <div class="setting-label">Unprocessed Directory</div>
+              <div class="field-row">
+                <input id="unprocessedDir" type="text" readonly />
+                <button data-pick="unprocessedDir" type="button">Browse</button>
+                <button data-open="unprocessedDir" type="button">Open</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">Processed Directory</div>
+              <div class="field-row">
+                <input id="processedDir" type="text" readonly />
+                <button data-pick="processedDir" type="button">Browse</button>
+                <button data-open="processedDir" type="button">Open</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">Output Directory</div>
+              <div class="field-row">
+                <input id="outputDir" type="text" readonly />
+                <button data-pick="outputDir" type="button">Browse</button>
+                <button data-open="outputDir" type="button">Open</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">Failed Directory</div>
+              <div class="field-row">
+                <input id="failedDir" type="text" readonly />
+                <button data-pick="failedDir" type="button">Browse</button>
+                <button data-open="failedDir" type="button">Open</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">Credential JSON Path</div>
+              <div class="field-row credential-row">
+                <input id="credentialJsonPath" type="text" readonly />
+                <button id="pickCredential" type="button">Browse</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <p class="settings-footnote">Changes are applied immediately to new OCR jobs.</p>
+            <div class="actions-right">
+              <button id="test-connection-button" class="secondary" type="button">
+                Test Connection
+              </button>
+              <button id="save-settings" class="primary" type="button">Save Settings</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
